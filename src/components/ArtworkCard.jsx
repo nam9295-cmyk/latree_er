@@ -1,45 +1,35 @@
-import React from 'react';
+import { Link } from 'react-router-dom';
+import { getPublicStudentMeta, startCaseDate } from '../lib/utils';
 
-const ArtworkCard = ({ artwork }) => {
+function ArtworkCard({ artwork, settings }) {
   return (
-    <div className="group cursor-pointer">
-      <div className="relative bg-white overflow-hidden shadow-sm transition-all duration-700">
-        {/* Image Container */}
-        <div className="relative overflow-hidden aspect-[4/5] bg-surface-container">
-          <img 
-            src={artwork.imageUrl} 
+    <Link to={`/artworks/${artwork.id}`} className="group block">
+      <article className="bg-white">
+        <div className="relative aspect-[4/5] overflow-hidden bg-surface-container">
+          <img
+            src={artwork.imageUrl}
             alt={artwork.title}
-            className="w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-1000 ease-out"
+            className="h-full w-full object-cover grayscale-[8%] transition duration-700 group-hover:scale-[1.03] group-hover:grayscale-0"
           />
-          
-          {/* Slide-up Overlay for Artist Note */}
-          <div className="absolute inset-0 bg-primary/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-8">
-            <div className="bg-white/95 p-6 transform translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out shadow-xl">
-              <span className="text-secondary font-bold text-[10px] uppercase tracking-[0.3em] block mb-3">
-                Artist Note
-              </span>
-              <p className="text-on-surface font-medium text-sm leading-relaxed break-keep">
-                "{artwork.artistNote}"
-              </p>
-              <div className="h-[1px] w-8 bg-accent mt-4"></div>
-            </div>
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/45 to-transparent px-5 py-5 text-white">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/80">
+              {startCaseDate(artwork.createdAt)}
+            </p>
           </div>
         </div>
 
-        {/* Content Below Image */}
-        <div className="py-6 px-2">
-          <div className="flex flex-col gap-1">
-            <span className="text-[10px] text-on-surface-variant uppercase tracking-[0.2em] font-medium">
-              {artwork.artist} (만 {artwork.age}세)
-            </span>
-            <h4 className="font-headline text-lg font-bold text-on-surface tracking-tight">
-              {artwork.title}
-            </h4>
-          </div>
+        <div className="space-y-2 px-2 py-5">
+          <p className="text-[11px] uppercase tracking-[0.18em] text-on-surface-variant">
+            {getPublicStudentMeta(artwork, settings)}
+          </p>
+          <h3 className="text-lg font-semibold tracking-tight text-on-surface">{artwork.title}</h3>
+          {artwork.description ? (
+            <p className="line-clamp-2 text-sm leading-6 text-on-surface-variant">{artwork.description}</p>
+          ) : null}
         </div>
-      </div>
-    </div>
+      </article>
+    </Link>
   );
-};
+}
 
 export default ArtworkCard;

@@ -1,60 +1,54 @@
-import React from 'react';
+import { getExhibitionDateRange } from '../lib/utils';
 
-const categories = [
-  {
-    title: "유치부",
-    enTitle: "Kindergarten",
-    image: "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&q=80&w=800",
-    link: "#"
-  },
-  {
-    title: "초등부",
-    enTitle: "Elementary",
-    image: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=800",
-    link: "#"
-  },
-  {
-    title: "성인부",
-    enTitle: "Adult Art",
-    image: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&q=80&w=800",
-    link: "#"
-  }
-];
+function CategoryGrid({ exhibitions, artworkCount }) {
+  const exhibitionItems = exhibitions.slice(0, 3);
 
-const CategoryGrid = () => {
   return (
-    <section className="px-6 py-12 md:py-24 max-w-7xl mx-auto">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
-        {categories.map((cat, index) => (
-          <a 
-            key={index}
-            href={cat.link}
-            className="group relative aspect-[4/3] md:aspect-[3/4] flex flex-col justify-end p-8 overflow-hidden bg-surface-container"
-          >
-            <img 
-              src={cat.image} 
-              className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-1000 grayscale-[30%]" 
-              alt={cat.title}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent opacity-60"></div>
-            
-            <div className="relative z-10">
-              <span className="text-[10px] text-white/80 uppercase tracking-[0.3em] block mb-2 font-medium">
-                {cat.enTitle}
-              </span>
-              <h3 className="font-headline text-2xl font-bold text-white tracking-tight">
-                {cat.title}
-              </h3>
-            </div>
-            
-            <div className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-              <span className="material-symbols-outlined text-white text-3xl">add</span>
-            </div>
-          </a>
-        ))}
+    <section id="exhibitions" className="mx-auto max-w-7xl px-6 py-12 md:py-20">
+      <div className="mb-10 flex items-end justify-between gap-6">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-secondary">Exhibitions</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-on-surface md:text-4xl">
+            지금 공개 중인 전시
+          </h2>
+        </div>
+        <p className="hidden text-sm text-on-surface-variant md:block">
+          공개 작품 {artworkCount}점
+        </p>
       </div>
+
+      {exhibitionItems.length > 0 ? (
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {exhibitionItems.map((item) => (
+            <article key={item.id} className="overflow-hidden border border-outline-variant bg-surface">
+              <div className="aspect-[4/3] overflow-hidden bg-surface-container">
+                <img src={item.coverImageUrl} alt={item.title} className="h-full w-full object-cover grayscale-[12%]" />
+              </div>
+              <div className="space-y-4 px-5 py-5">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-secondary">
+                    {item.subtitle || 'ONLINE SHOW'}
+                  </p>
+                  <span className="text-xs text-on-surface-variant">
+                    {(item.artworkIds ?? []).length}점
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight text-on-surface">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-on-surface-variant">{item.description}</p>
+                </div>
+                <p className="text-sm text-on-surface-variant">{getExhibitionDateRange(item)}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="border border-dashed border-outline-variant bg-surface px-6 py-14 text-center text-on-surface-variant">
+          아직 공개된 전시가 없습니다. 관리자에서 전시를 만들고 공개로 설정해 주세요.
+        </div>
+      )}
     </section>
   );
-};
+}
 
 export default CategoryGrid;

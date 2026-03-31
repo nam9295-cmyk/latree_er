@@ -1,41 +1,59 @@
-import React from 'react';
-import Header from './components/Header';
-import HeroSection from './components/HeroSection';
-import CategoryGrid from './components/CategoryGrid';
-import GalleryGrid from './components/GalleryGrid';
-import Footer from './components/Footer';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { AcademyProvider } from './context/AcademyContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import HomePage from './pages/public/HomePage';
+import ArtworkDetailPage from './pages/public/ArtworkDetailPage';
+import LoginPage from './pages/admin/LoginPage';
+import AdminShell from './components/admin/AdminShell';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import StudentsPage from './pages/admin/StudentsPage';
+import UploadPage from './pages/admin/UploadPage';
+import ArtworksPage from './pages/admin/ArtworksPage';
+import ExhibitionsPage from './pages/admin/ExhibitionsPage';
+import SettingsPage from './pages/admin/SettingsPage';
+
+function ProtectedAdminRoute() {
+  const location = useLocation();
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f4f1eb] text-sm text-on-surface-variant">
+        로그인 상태를 확인하는 중입니다.
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/admin/login" replace state={{ from: location }} />;
+  }
+
+  return <Outlet />;
+}
 
 function App() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-grow">
-        <HeroSection />
-        <CategoryGrid />
-        <GalleryGrid />
-      </main>
-      <Footer />
-      
-      {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center h-20 px-4 pb-safe bg-background/95 backdrop-blur-xl z-50 border-t border-outline-variant/50">
-        <a href="#" className="flex flex-col items-center justify-center text-primary">
-          <span className="material-symbols-outlined text-[24px]" style={{ fontVariationSettings: "'FILL' 1" }}>home</span>
-          <span className="font-medium text-[9px] uppercase tracking-widest mt-1">Home</span>
-        </a>
-        <a href="#" className="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary transition-colors">
-          <span className="material-symbols-outlined text-[24px]">gallery_thumbnail</span>
-          <span className="font-medium text-[9px] uppercase tracking-widest mt-1">Current</span>
-        </a>
-        <a href="#" className="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary transition-colors">
-          <span className="material-symbols-outlined text-[24px]">archive</span>
-          <span className="font-medium text-[9px] uppercase tracking-widest mt-1">Archive</span>
-        </a>
-        <a href="#" className="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary transition-colors">
-          <span className="material-symbols-outlined text-[24px]">info</span>
-          <span className="font-medium text-[9px] uppercase tracking-widest mt-1">About</span>
-        </a>
-      </nav>
-    </div>
+    <BrowserRouter>
+      <AuthProvider>
+        <AcademyProvider>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/artworks/:artworkId" element={<ArtworkDetailPage />} />
+            <Route path="/admin/login" element={<LoginPage />} />
+            <Route element={<ProtectedAdminRoute />}>
+              <Route path="/admin" element={<AdminShell />}>
+                <Route index element={<AdminDashboardPage />} />
+                <Route path="students" element={<StudentsPage />} />
+                <Route path="upload" element={<UploadPage />} />
+                <Route path="artworks" element={<ArtworksPage />} />
+                <Route path="exhibitions" element={<ExhibitionsPage />} />
+                <Route path="settings" element={<SettingsPage />} />
+              </Route>
+            </Route>
+          </Routes>
+        </AcademyProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 

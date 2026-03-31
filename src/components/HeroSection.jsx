@@ -1,46 +1,71 @@
-import React from 'react';
+import { getExhibitionDateRange } from '../lib/utils';
 
-const HeroSection = () => {
+function HeroSection({ academyName, introduction, exhibition, coverImage }) {
   return (
-    <section className="px-6 py-16 md:py-32 bg-background overflow-hidden">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row-reverse items-center gap-12 md:gap-24">
-        <div className="w-full md:w-1/2 relative">
-          <div className="relative z-10 bg-white p-3 shadow-sm">
-            <img 
-              src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=1200" 
-              alt="Featured Exhibition" 
-              className="w-full aspect-[3/4] md:aspect-square object-cover grayscale-[10%]"
+    <section className="overflow-hidden bg-background px-6 py-16 md:py-28">
+      <div className="mx-auto flex max-w-7xl flex-col gap-12 md:flex-row-reverse md:items-center md:gap-20">
+        <div className="w-full md:w-[46%]">
+          <div className="relative bg-white p-3 shadow-sm">
+            <img
+              src={coverImage}
+              alt={exhibition?.title ?? academyName}
+              className="aspect-[3/4] w-full object-cover grayscale-[6%] md:aspect-square"
             />
+            <div className="absolute bottom-5 left-5 bg-background/92 px-4 py-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-secondary">
+                {exhibition?.subtitle || 'Online Exhibition'}
+              </p>
+              <p className="mt-2 text-sm text-on-surface">{exhibition?.title || academyName}</p>
+            </div>
           </div>
-          <div className="absolute -bottom-6 -left-6 w-32 h-32 bg-surface-container -z-0"></div>
         </div>
-        
-        <div className="w-full md:w-1/2 flex flex-col gap-8 relative z-20">
-          <div className="inline-flex items-center gap-3">
-            <div className="h-[1px] w-8 bg-secondary"></div>
-            <span className="text-secondary text-[11px] font-bold uppercase tracking-[0.3em]">
+
+        <div className="w-full md:w-[54%]">
+          <div className="mb-6 flex items-center gap-3">
+            <div className="h-px w-10 bg-secondary" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-secondary">
               Current Exhibition
             </span>
           </div>
-          
-          <h2 className="font-headline text-4xl sm:text-5xl md:text-7xl font-bold leading-[1.1] tracking-tight text-on-surface uppercase">
-            Little Artists<br/>
-            <span className="text-accent italic font-serif normal-case tracking-normal">Big</span> Imagination
-          </h2>
-          
-          <p className="text-on-surface-variant font-medium leading-relaxed max-w-md text-base md:text-lg break-keep">
-            행복한 상상과 자기만의 이야기가 담긴 라트리에 아이들의 작품을 소개합니다.
+          <h1 className="text-4xl font-bold uppercase leading-[1.05] tracking-tight text-on-surface sm:text-5xl md:text-7xl">
+            Little Artists
+            <br />
+            <span className="font-serif italic normal-case tracking-normal text-accent">Big</span>{' '}
+            Imagination
+          </h1>
+          <p className="mt-8 max-w-xl text-base leading-8 text-on-surface-variant md:text-lg">
+            {introduction}
           </p>
-          
-          <div className="pt-4">
-            <button className="border border-primary text-primary px-10 py-4 font-medium uppercase tracking-[0.2em] text-sm hover:bg-primary hover:text-white transition-all duration-500 active:scale-95">
-              전시 보러가기
-            </button>
+
+          {exhibition ? (
+            <div className="mt-8 border-l border-outline-variant pl-5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-secondary">
+                {getExhibitionDateRange(exhibition)}
+              </p>
+              <p className="mt-3 max-w-lg text-sm leading-7 text-on-surface-variant">
+                {exhibition.description}
+              </p>
+            </div>
+          ) : null}
+
+          <div className="mt-10 flex flex-wrap gap-3">
+            <a
+              href="#current"
+              className="border border-primary px-6 py-4 text-sm font-medium uppercase tracking-[0.18em] text-primary transition-colors hover:bg-primary hover:text-white"
+            >
+              작품 보러가기
+            </a>
+            <a
+              href="#exhibitions"
+              className="border border-outline-variant px-6 py-4 text-sm font-medium uppercase tracking-[0.18em] text-on-surface transition-colors hover:border-primary hover:text-primary"
+            >
+              전시 둘러보기
+            </a>
           </div>
         </div>
       </div>
     </section>
   );
-};
+}
 
 export default HeroSection;
