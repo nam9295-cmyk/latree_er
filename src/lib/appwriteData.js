@@ -98,13 +98,25 @@ function sortByDateDesc(items, field = 'createdAt') {
 }
 
 async function listDocuments(collectionId, queries = []) {
-  const response = await appwriteDatabases.listDocuments({
-    databaseId: appwriteConfig.databaseId,
-    collectionId,
-    queries,
-  });
+  const pageSize = 100;
+  const documents = [];
+  let offset = 0;
 
-  return response.documents;
+  while (true) {
+    const response = await appwriteDatabases.listDocuments({
+      databaseId: appwriteConfig.databaseId,
+      collectionId,
+      queries: [...queries, Query.limit(pageSize), Query.offset(offset)],
+    });
+
+    documents.push(...response.documents);
+
+    if (documents.length >= response.total || response.documents.length < pageSize) {
+      return documents;
+    }
+
+    offset += pageSize;
+  }
 }
 
 async function createDocument(collectionId, data, permissions) {
